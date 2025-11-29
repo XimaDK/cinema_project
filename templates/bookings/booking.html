@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Выбор мест - {{ screening.film.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'films:home' %}">Главная</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'films:schedule' %}">Расписание</a></li>
+                <li class="breadcrumb-item active">Выбор мест</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-4">Выбор мест</h1>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h3>{{ screening.film.title }}</h3>
+                        <p class="mb-1"><strong>Дата и время:</strong> {{ screening.start_time|date:"d.m.Y H:i" }}</p>
+                        <p class="mb-1"><strong>Зал:</strong> {{ screening.hall.name }}</p>
+                        <p class="mb-1"><strong>Продолжительность:</strong> {{ screening.film.duration }}</p>
+                        <p class="mb-0"><strong>Цена за билет:</strong> {{ screening.price }} руб.</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="bg-light p-3 rounded">
+                            <h5>Итого: <span id="total-price">0</span> руб.</h5>
+                            <p class="mb-1">Выбрано мест: <span id="selected-count">0</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4 class="text-center mb-4">Схема зала</h4>
+
+                <div class="row justify-content-center mb-4">
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <div class="seat available me-2"></div>
+                            <span>Свободно</span>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <div class="occupied seat me-2"></div>
+                            <span>Занято</span>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <div class="seat selected me-2"></div>
+                            <span>Выбрано</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <div class="bg-dark text-white py-2 mx-auto" style="max-width: 400px; border-radius: 5px;">
+                        🎬 ЭКРАН
+                    </div>
+                </div>
+
+                <form method="post" id="booking-form">
+                    {% csrf_token %}
+                    <input type="hidden" id="ticket-price" value="{{ screening.price }}">
+                    <div class="text-center">
+                        {% for row, seats in seats_by_row.items %}
+                        <div class="mb-3">
+                            <strong class="me-3">Ряд {{ row }}</strong>
+                            {% for seat in seats %}
+                            <label class="seat {% if seat.is_booked %}occupied{% else %}available{% endif %}">
+                                <input type="checkbox" name="seats" value="{{ seat.id }}"
+                                       {% if seat.is_booked %}disabled{% endif %} style="display: none;">
+                                {{ seat.number }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" disabled>
+                            Перейти к оплате
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ticketPrice = parseFloat(document.getElementById('ticket-price').value);
+        console.log('Ticket price:', ticketPrice);
+
+        const seats = document.querySelectorAll('.seat.available');
+
+        seats.forEach(seat => {
+            seat.addEventListener('click', function() {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+
+                if (checkbox.checked) {
+                    this.classList.add('selected');
+                } else {
+                    this.classList.remove('selected');
+                }
+
+                updateSummary();
+            });
+        });
+
+        function updateSummary() {
+            const selectedCount = document.querySelectorAll('input[name="seats"]:checked').length;
+            const totalPrice = selectedCount * ticketPrice;
+
+            document.getElementById('selected-count').textContent = selectedCount;
+            document.getElementById('total-price').textContent = totalPrice.toFixed(2);
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = selectedCount === 0;
+
+            if (selectedCount > 0) {
+                submitBtn.textContent = `Перейти к оплате (${totalPrice.toFixed(2)} руб.)`;
+            } else {
+                submitBtn.textContent = 'Перейти к оплате';
+            }
+        }
+    });
+</script>
+{% endblock %}

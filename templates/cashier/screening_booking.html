@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Продажа билетов - {{ screening.film.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'cashier:dashboard' %}">Касса</a></li>
+                <li class="breadcrumb-item active">Продажа билетов</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-4">Продажа билетов</h1>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h3>{{ screening.film.title }}</h3>
+                        <p class="mb-1"><strong>Дата и время:</strong> {{ screening.start_time|date:"d.m.Y H:i" }}</p>
+                        <p class="mb-1"><strong>Зал:</strong> {{ screening.hall.name }}</p>
+                        <p class="mb-1"><strong>Свободных мест:</strong>
+                            {{ free_seats }}
+                        </p>
+                        <p class="mb-0"><strong>Цена за билет:</strong> {{ screening.price }} руб.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4 class="text-center mb-4">Схема зала</h4>
+
+                <div class="row justify-content-center mb-4">
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <div class="seat available me-2"></div>
+                            <span>Свободно</span>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex align-items-center">
+                            <div class="occupied seat me-2"></div>
+                            <span>Занято</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <div class="bg-dark text-white py-2 mx-auto" style="max-width: 400px; border-radius: 5px;">
+                        ЭКРАН
+                    </div>
+                </div>
+
+                <form method="post" id="cashier-form">
+                    {% csrf_token %}
+                    <div class="text-center">
+                        {% for row, seats in seats_by_row.items %}
+                        <div class="mb-3">
+                            <strong class="me-3">Ряд {{ row }}</strong>
+                            {% for seat in seats %}
+                            {% if seat.is_booked %}
+                            <div class="seat occupied" title="Занято: {{ seat.ticket_info.customer_name }}">
+                                {{ seat.number }}
+                            </div>
+                            {% else %}
+                            <label class="seat available">
+                                <input type="checkbox" name="seats" value="{{ seat.id }}" style="display: none;">
+                                {{ seat.number }}
+                            </label>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" name="action" value="book" class="btn btn-primary btn-lg" id="submit-btn">
+                            Продать выбранные билеты
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const seats = document.querySelectorAll('.seat.available');
+        seats.forEach(seat => {
+            seat.addEventListener('click', function() {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                
+                if (checkbox.checked) {
+                    this.classList.add('selected');
+                } else {
+                    this.classList.remove('selected');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

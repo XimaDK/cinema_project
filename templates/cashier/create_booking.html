@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Оформление продажи - {{ screening.film.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'cashier:dashboard' %}">Касса</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cashier:screening_booking' screening.id %}">Выбор мест</a></li>
+                <li class="breadcrumb-item active">Оформление продажи</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-4">Оформление продажи билетов</h1>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">Данные клиента</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="customer_name" class="form-label">Имя и фамилия клиента *</label>
+                                    <input type="text" class="form-control" id="customer_name" name="customer_name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="customer_phone" class="form-label">Телефон *</label>
+                                    <input type="tel" class="form-control" id="customer_phone" name="customer_phone" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="customer_email" class="form-label">Email (необязательно)</label>
+                                    <input type="email" class="form-control" id="customer_email" name="customer_email">
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-grid gap-2 d-md-flex">
+                                        <button type="submit" class="btn btn-success btn-lg">
+                                            ✅ Подтвердить продажу
+                                        </button>
+                                        <a href="{% url 'cashier:screening_booking' screening.id %}" class="btn btn-outline-secondary">Назад к выбору мест</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">Детали продажи</h4>
+                    </div>
+                    <div class="card-body">
+                        <h5>{{ screening.film.title }}</h5>
+                        <p class="mb-1"><strong>Дата:</strong> {{ screening.start_time|date:"d.m.Y" }}</p>
+                        <p class="mb-1"><strong>Время:</strong> {{ screening.start_time|time:"H:i" }}</p>
+                        <p class="mb-1"><strong>Зал:</strong> {{ screening.hall.name }}</p>
+                        
+                        <hr>
+                        
+                        <h6>Выбранные места:</h6>
+                        <ul class="list-unstyled">
+                            {% for seat in seats %}
+                                <li>🎫 Ряд {{ seat.row }}, Место {{ seat.number }}</li>
+                            {% endfor %}
+                        </ul>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <strong>Количество билетов:</strong>
+                            <span>{{ ticket_count }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <strong>Цена за билет:</strong>
+                            <span>{{ screening.price }} руб.</span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-5 mt-2">
+                            <strong>К оплате:</strong>
+                            <strong class="text-success">{{ total_price }} руб.</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-3 border-info">
+                    <div class="card-body">
+                        <h6>💡 Подсказка для кассира:</h6>
+                        <ul class="small mb-0">
+                            <li>Проверьте правильность выбранных мест</li>
+                            <li>Убедитесь, что клиент согласен с суммой</li>
+                            <li>После подтверждения билеты будут сразу проданы</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

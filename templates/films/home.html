@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Кинотеатр{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="display-4 text-center mb-5">Добро пожаловать в кинотеатр!</h1>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="mb-4">Сеансы на сегодня ({{ today|date:"d.m.Y" }})</h2>
+        {% if today_screenings %}
+            <div class="row">
+                {% for screening in today_screenings %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 screening-card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ screening.film.title }}</h5>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        {{ screening.start_time|time:"H:i" }} - {{ screening.end_time|time:"H:i" }}<br>
+                                        Зал: {{ screening.hall.name }}<br>
+                                        Цена: {{ screening.price }} руб.
+                                    </small>
+                                </p>
+                                <a href="{% url 'bookings:booking' screening.id %}" class="btn btn-primary">Купить билет</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                На сегодня сеансов нет. Посмотрите расписание на другие дни.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="mb-4">Новые фильмы</h2>
+        <div class="row">
+            {% for film in new_films %}
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="card film-card h-100">
+                        {% if film.poster %}
+                            <img src="{{ film.poster.url }}" class="card-img-top" alt="{{ film.title }}" style="height: 300px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                                <span class="text-muted">Нет постера</span>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ film.title }}</h5>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    {{ film.duration }}<br>
+                                    {{ film.get_age_rating_display }}
+                                </small>
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'films:film_detail' film.pk %}" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                                <a href="{% url 'films:schedule' %}?film={{ film.pk }}" class="btn btn-outline-secondary btn-sm">Расписание</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        Фильмы пока не добавлены. Зайдите позже!
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if next_days %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Ближайшие дни</h2>
+        {% for day_info in next_days %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ day_info.date|date:"d.m.Y" }} ({{ day_info.date|date:"l" }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for screening in day_info.screenings %}
+                            <div class="col-md-4 mb-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ screening.film.title }}</strong><br>
+                                        <small class="text-muted">
+                                            {{ screening.start_time|time:"H:i" }} • {{ screening.hall.name }} • {{ screening.price }} руб.
+                                        </small>
+                                    </div>
+                                    <a href="{% url 'bookings:booking' screening.id %}" class="btn btn-primary btn-sm">Билеты</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

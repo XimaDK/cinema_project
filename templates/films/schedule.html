@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Расписание - Кинотеатр{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mb-3">Расписание сеансов</h1>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="date" class="form-label">Дата</label>
+                        <select name="date" id="date" class="form-select">
+                            <option value="">Все даты</option>
+                            {% for date in date_range %}
+                                <option value="{{ date|date:'Y-m-d' }}"
+                                {% if selected_date == date|date:'Y-m-d' %}selected{% endif %}>
+                                    {{ date|date:"d.m.Y" }} ({{ date|date:"l" }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="film" class="form-label">Фильм</label>
+                        <select name="film" id="film" class="form-select">
+                            <option value="">Все фильмы</option>
+                            {% for film in films %}
+                                <option value="{{ film.pk }}"
+                                {% if selected_film == film.pk|stringformat:"i" %}selected{% endif %}>
+                                    {{ film.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="hall" class="form-label">Зал</label>
+                        <select name="hall" id="hall" class="form-select">
+                            <option value="">Все залы</option>
+                            {% for hall in halls %}
+                                <option value="{{ hall.pk }}"
+                                {% if selected_hall == hall.pk|stringformat:"i" %}selected{% endif %}>
+                                    {{ hall.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Применить фильтры</button>
+                        <a href="{% url 'films:schedule' %}" class="btn btn-outline-secondary">Сбросить</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% if screenings %}
+            {% regroup screenings by start_time.date as screenings_by_date %}
+            
+            {% for date_group in screenings_by_date %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4 class="mb-0">{{ date_group.grouper|date:"d.m.Y" }} ({{ date_group.grouper|date:"l" }})</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for screening in date_group.list %}
+                                <div class="col-lg-6 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-8">
+                                                    <h5 class="card-title">{{ screening.film.title }}</h5>
+                                                    <p class="card-text">
+                                                        <small class="text-muted">
+                                                            🕒 {{ screening.start_time|time:"H:i" }} - {{ screening.end_time|time:"H:i" }}<br>
+                                                            Зал: {{ screening.hall.name }}<br>
+                                                            {{ screening.film.duration }}<br>
+                                                            {{ screening.film.get_age_rating_display }}
+                                                        </small>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-4 text-end">
+                                                    <div class="mb-2">
+                                                        <span class="h5">{{ screening.price }} руб.</span>
+                                                    </div>
+                                                    <a href="{% url 'bookings:booking' screening.id %}" class="btn btn-primary">Купить билет</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info text-center">
+                По выбранным фильтрам сеансов не найдено.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_date %}&date={{ selected_date }}{% endif %}{% if selected_film %}&film={{ selected_film }}{% endif %}{% if selected_hall %}&hall={{ selected_hall }}{% endif %}">Назад</a>
+            </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+            {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if selected_date %}&date={{ selected_date }}{% endif %}{% if selected_film %}&film={{ selected_film }}{% endif %}{% if selected_hall %}&hall={{ selected_hall }}{% endif %}">{{ num }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_date %}&date={{ selected_date }}{% endif %}{% if selected_film %}&film={{ selected_film }}{% endif %}{% if selected_hall %}&hall={{ selected_hall }}{% endif %}">Вперед</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ film.title }} - Кинотеатр{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        {% if film.poster %}
+            <img src="{{ film.poster.url }}" class="img-fluid rounded" alt="{{ film.title }}">
+        {% else %}
+            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 500px;">
+                <span class="text-muted">Нет постера</span>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-8">
+        <h1>{{ film.title }}</h1>
+        <p class="lead">{{ film.description }}</p>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <p><strong>Продолжительность:</strong> {{ film.duration }}</p>
+                <p><strong>Возрастной рейтинг:</strong> {{ film.get_age_rating_display }}</p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3>Ближайшие сеансы</h3>
+            {% if screenings %}
+                <div class="list-group">
+                    {% for screening in screenings %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ screening.start_time|date:"d.m.Y H:i" }}</h5>
+                                <span class="badge bg-primary rounded-pill">{{ screening.price }} руб.</span>
+                            </div>
+                            <p class="mb-1">Зал: {{ screening.hall.name }}</p>
+                            <a href="{% url 'bookings:booking' screening.id %}" class="btn btn-primary btn-sm">Купить билет</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    На данный момент сеансов этого фильма нет в расписании.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

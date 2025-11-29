@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Кассовая панель - Кинотеатр{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Кассовая панель</h1>
+        
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h4 class="card-title">{{ today_stats.total_bookings|default:0 }}</h4>
+                        <p class="card-text">Броней сегодня</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h4 class="card-title">{{ today_stats.total_tickets|default:0 }}</h4>
+                        <p class="card-text">Билетов продано</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h4 class="card-title">{{ today_stats.total_revenue|default:0 }} руб.</h4>
+                        <p class="card-text">Выручка сегодня</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h4 class="card-title">{{ today_screenings.count }}</h4>
+                        <p class="card-text">Сеансов сегодня</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Сеансы на сегодня ({{ today|date:"d.m.Y" }})</h4>
+            </div>
+            <div class="card-body">
+                {% if today_screenings %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Время</th>
+                                    <th>Фильм</th>
+                                    <th>Зал</th>
+                                    <th>Цена</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for screening in today_screenings %}
+                                    <tr>
+                                        <td>{{ screening.start_time|time:"H:i" }}</td>
+                                        <td>{{ screening.film.title }}</td>
+                                        <td>{{ screening.hall.name }}</td>
+                                        <td>{{ screening.price }} руб.</td>
+                                        <td>
+                                            <a href="{% url 'cashier:screening_booking' screening.id %}" 
+                                               class="btn btn-primary btn-sm">
+                                                Продажа билетов
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        На сегодня сеансов нет.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
